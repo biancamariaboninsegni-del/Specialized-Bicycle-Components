@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bianca Maria Boninsegni — Ride Data</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --carbon: #0d0d0d;
+  --carbon-mid: #1a1a1a;
+  --carbon-light: #252525;
+  --carbon-fiber: #1e1e1e;
+  --red: #E8371E;
+  --red-bright: #ff3b3f;
+  --chameleon-start: #7B2FBE;
+  --chameleon-end: #0F7173;
+  --sage: #7D9B76;
+  --gold: #C4933F;
+  --white: #f0ede8;
+  --grey: #8a8a8a;
+  --grey-light: #c0bdb8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--carbon);
+  color: var(--white);
+  font-family: 'Barlow', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  position: fixed; width: 12px; height: 12px;
+  background: var(--red); border-radius: 50%;
+  pointer-events: none; z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+  mix-blend-mode: normal;
+}
+.cursor-ring {
+  position: fixed; width: 36px; height: 36px;
+  border: 1px solid rgba(232,55,30,0.5); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+}
+body:has(.nav-node:hover) .cursor { width: 24px; height: 24px; background: var(--red-bright); }
+body:has(.nav-node:hover) .cursor-ring { width: 60px; height: 60px; }
+
+/* ── BOOT SCREEN ── */
+#boot {
+  position: fixed; inset: 0; background: var(--carbon); z-index: 9000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 24px;
+}
+.boot-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; letter-spacing: 6px; color: var(--grey);
+  text-transform: uppercase;
+}
+.boot-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: clamp(28px, 5vw, 52px);
+  letter-spacing: 4px; text-transform: uppercase; color: var(--white);
+  text-align: center;
+}
+.boot-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px; color: var(--red); letter-spacing: 2px;
+}
+.boot-log {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; color: #444; line-height: 1.8;
+  text-align: left; width: 340px;
+}
+.boot-log .active { color: var(--grey); }
+.boot-log .done { color: #3a6b3a; }
+.boot-log .done::before { content: "✓ "; color: #4caf50; }
+.boot-progress {
+  width: 340px; height: 2px; background: #222;
+  position: relative; overflow: hidden;
+}
+.boot-bar {
+  height: 100%; background: var(--red);
+  width: 0%; transition: width 0.4s ease;
+  box-shadow: 0 0 12px var(--red);
+}
+#boot.fade-out {
+  animation: bootFade 0.8s forwards;
+}
+@keyframes bootFade {
+  to { opacity: 0; pointer-events: none; }
+}
+
+/* ── CARBON FIBER TEXTURE ── */
+.carbon-bg {
+  background-color: var(--carbon-mid);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,0.012) 2px,
+      rgba(255,255,255,0.012) 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,0.008) 2px,
+      rgba(255,255,255,0.008) 4px
+    );
+}
+
+/* ── MAIN LAYOUT ── */
+#app { opacity: 0; transition: opacity 0.6s ease; }
+#app.visible { opacity: 1; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  padding: 40px 20px;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 60%, rgba(232,55,30,0.06) 0%, transparent 70%),
+    var(--carbon);
+  background-image:
+    repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(255,255,255,0.008) 3px, rgba(255,255,255,0.008) 6px),
+    repeating-linear-gradient(-45deg, transparent, transparent 3px, rgba(255,255,255,0.005) 3px, rgba(255,255,255,0.005) 6px);
+  background-color: var(--carbon);
+}
+
+.hero-eyebrow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; letter-spacing: 4px; color: var(--red);
+  text-transform: uppercase; margin-bottom: 16px;
+  animation: fadeUp 0.8s 0.2s both;
+}
+.hero-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: clamp(52px, 9vw, 120px);
+  line-height: 0.9; text-transform: uppercase; text-align: center;
+  letter-spacing: -1px;
+  animation: fadeUp 0.8s 0.3s both;
+}
+.hero-name .line2 { color: var(--red); display: block; }
+.hero-role {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 300; font-size: clamp(14px, 2vw, 20px);
+  letter-spacing: 6px; text-transform: uppercase; color: var(--grey-light);
+  margin-top: 16px; text-align: center;
+  animation: fadeUp 0.8s 0.4s both;
+}
+
+/* ── BIKE SVG NAVIGATION ── */
+#bike-nav {
+  position: relative; width: min(800px, 90vw); margin: 60px auto 0;
+  animation: fadeUp 0.8s 0.5s both;
+}
+
+.bike-svg-wrap {
+  width: 100%; position: relative;
+}
+
+.bike-svg-wrap svg {
+  width: 100%; height: auto;
+  filter: drop-shadow(0 8px 40px rgba(0,0,0,0.8));
+}
+
+/* Hotspot overlays */
+.nav-node {
+  position: absolute;
+  cursor: none;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+.nav-node-dot {
+  width: 14px; height: 14px;
+  background: var(--red); border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(232,55,30,0.3), 0 0 16px rgba(232,55,30,0.5);
+  animation: pulse 2s infinite;
+  transition: transform 0.2s;
+}
+.nav-node:hover .nav-node-dot { transform: scale(1.6); }
+.nav-node-label {
+  position: absolute; left: 50%; bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--white);
+  white-space: nowrap;
+  background: rgba(13,13,13,0.9);
+  border: 1px solid rgba(232,55,30,0.4);
+  padding: 5px 10px;
+  opacity: 0; transition: opacity 0.2s;
+  pointer-events: none;
+}
+.nav-node-sublabel {
+  position: absolute; left: 50%; top: calc(100% + 8px);
+  transform: translateX(-50%);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px; letter-spacing: 2px; color: var(--red);
+  white-space: nowrap; opacity: 0; transition: opacity 0.2s;
+  pointer-events: none;
+}
+.nav-node:hover .nav-node-label,
+.nav-node:hover .nav-node-sublabel { opacity: 1; }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(232,55,30,0.3), 0 0 16px rgba(232,55,30,0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(232,55,30,0.15), 0 0 28px rgba(232,55,30,0.7); }
+}
+
+.hero-instruction {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 3px; color: #444;
+  text-align: center; margin-top: 48px;
+  text-transform: uppercase;
+  animation: fadeUp 0.8s 0.7s both;
+}
+
+/* ── SECTION PANELS ── */
+.section-panel {
+  position: fixed; inset: 0; z-index: 500;
+  display: flex; align-items: stretch;
+  pointer-events: none; opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.section-panel.active {
+  opacity: 1; pointer-events: all;
+}
+
+.panel-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(4px);
+}
+
+.panel-content {
+  position: relative; z-index: 1;
+  width: min(720px, 92vw); margin: auto;
+  background: var(--carbon-mid);
+  border: 1px solid #2a2a2a;
+  overflow-y: auto; max-height: 90vh;
+  transform: translateY(30px) scale(0.98);
+  transition: transform 0.4s ease;
+}
+.section-panel.active .panel-content {
+  transform: translateY(0) scale(1);
+}
+
+/* Carbon fiber panel top border */
+.panel-content::before {
+  content: ''; display: block;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red), transparent);
+}
+
+.panel-header {
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid #222;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.panel-header-left {}
+.panel-component {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 4px; color: var(--red);
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.panel-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800; font-size: clamp(28px, 5vw, 44px);
+  text-transform: uppercase; line-height: 1;
+}
+.panel-close {
+  background: none; border: 1px solid #333; color: var(--grey);
+  width: 36px; height: 36px; cursor: none;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 18px;
+  flex-shrink: 0; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.panel-close:hover { border-color: var(--red); color: var(--red); }
+
+.panel-body { padding: 32px 40px 40px; }
+
+/* ── PROFILE PANEL ── */
+.profile-text {
+  font-size: 15px; line-height: 1.8; color: var(--grey-light);
+  border-left: 2px solid var(--red);
+  padding-left: 20px; margin-bottom: 32px;
+}
+.stat-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  margin-top: 24px;
+}
+.stat-box {
+  background: var(--carbon-light);
+  padding: 20px 16px;
+  border-bottom: 2px solid var(--red);
+}
+.stat-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 32px; color: var(--white);
+  line-height: 1;
+}
+.stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px; color: var(--grey); letter-spacing: 2px;
+  text-transform: uppercase; margin-top: 4px;
+}
+.contact-row {
+  margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px;
+}
+.contact-chip {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; color: var(--grey-light);
+  border: 1px solid #333; padding: 8px 14px;
+  letter-spacing: 1px;
+}
+.contact-chip a { color: inherit; text-decoration: none; }
+.contact-chip:hover { border-color: var(--red); }
+
+/* ── EXPERIENCE PANEL ── */
+.exp-item {
+  border-left: 2px solid #2a2a2a;
+  padding-left: 20px; margin-bottom: 36px;
+  position: relative;
+}
+.exp-item::before {
+  content: '';
+  position: absolute; left: -5px; top: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red);
+}
+.exp-item.active-exp { border-left-color: var(--red); }
+.exp-dates {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; color: var(--red); letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.exp-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 20px; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--white);
+}
+.exp-company {
+  font-size: 13px; color: var(--grey); margin-bottom: 12px;
+  font-weight: 500;
+}
+.exp-bullets { list-style: none; }
+.exp-bullets li {
+  font-size: 13px; color: var(--grey-light); line-height: 1.7;
+  margin-bottom: 6px; padding-left: 18px; position: relative;
+}
+.exp-bullets li::before {
+  content: '—'; color: var(--red);
+  position: absolute; left: 0;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* ── SKILLS PANEL ── */
+.skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.skill-block {
+  background: var(--carbon-light); padding: 20px;
+}
+.skill-block-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 13px; text-transform: uppercase;
+  letter-spacing: 3px; color: var(--red); margin-bottom: 10px;
+}
+.skill-list { list-style: none; }
+.skill-list li {
+  font-size: 12px; color: var(--grey-light); line-height: 1.8;
+  padding-left: 12px; position: relative;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.5px;
+}
+.skill-list li::before { content: '›'; color: var(--grey); position: absolute; left: 0; }
+.lang-bar-row { margin-top: 8px; }
+.lang-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.lang-name { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--grey-light); width: 55px; }
+.lang-track { flex: 1; height: 3px; background: #333; position: relative; }
+.lang-fill { height: 100%; background: var(--red); }
+.lang-level { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--grey); width: 20px; }
+
+/* ── EDUCATION PANEL ── */
+.edu-item { margin-bottom: 28px; padding: 24px; background: var(--carbon-light); }
+.edu-degree {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 18px; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 4px;
+}
+.edu-uni { font-size: 13px; color: var(--grey); margin-bottom: 8px; }
+.edu-grade {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px; color: var(--gold); letter-spacing: 2px;
+}
+.edu-tag {
+  display: inline-block; margin-top: 8px;
+  font-family: 'Share Tech Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; color: var(--sage);
+  border: 1px solid var(--sage); padding: 3px 8px;
+}
+
+/* ── END RIDE FOOTER ── */
+#footer {
+  padding: 80px 40px 40px;
+  text-align: center;
+  border-top: 1px solid #1a1a1a;
+}
+.end-ride-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 14px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--white);
+  background: none; border: 1px solid #333;
+  padding: 16px 32px; cursor: none;
+  transition: all 0.3s;
+}
+.end-ride-btn:hover { border-color: var(--red); color: var(--red); }
+.end-ride-btn svg { transition: transform 0.3s; }
+.end-ride-btn:hover svg { transform: rotate(-20deg); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--carbon); }
+::-webkit-scrollbar-thumb { background: var(--red); }
+
+/* ── MOBILE ── */
+@media (max-width: 600px) {
+  .panel-header, .panel-body { padding: 24px 20px; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div class="boot-logo">Specialized Turbo Connect Display v4.2</div>
+  <div class="boot-title">RIDER<br>PROFILE<br>SYSTEM</div>
+  <div class="boot-sub">// INITIALIZING RIDE DATA //</div>
+  <div class="boot-log" id="bootLog">
+    <div id="bl1">[ CHECKING ] Frame integrity . . .</div>
+    <div id="bl2">[ CHECKING ] Drivetrain calibration . . .</div>
+    <div id="bl3">[ CHECKING ] Navigation systems . . .</div>
+    <div id="bl4">[ CHECKING ] Performance metrics . . .</div>
+    <div id="bl5">[ CHECKING ] Data upload complete . . .</div>
+  </div>
+  <div class="boot-progress"><div class="boot-bar" id="bootBar"></div></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div style="position:relative;text-align:center;z-index:1;">
+      <div class="hero-eyebrow">// Ride Data · Athlete Profile · Career Metrics //</div>
+
+      <h1 class="hero-name">
+        Bianca Maria<span class="line2">Boninsegni</span>
+      </h1>
+      <p class="hero-role">Global Content &amp; Digital Activation Specialist</p>
+    </div>
+
+    <!-- BIKE SVG NAVIGATION -->
+    <div id="bike-nav" style="position:relative;z-index:1;">
+      <div class="bike-svg-wrap">
+        <!-- Inline bicycle SVG - performance road bike silhouette -->
+        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <defs>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="frameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3a3a3a"/>
+              <stop offset="50%" stop-color="#555"/>
+              <stop offset="100%" stop-color="#2a2a2a"/>
+            </linearGradient>
+            <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#E8371E"/>
+              <stop offset="100%" stop-color="#ff6b4a"/>
+            </linearGradient>
+          </defs>
+
+          <!-- WHEELS -->
+          <!-- Rear wheel -->
+          <circle cx="210" cy="248" r="115" stroke="#333" stroke-width="8"/>
+          <circle cx="210" cy="248" r="115" stroke="url(#redGrad)" stroke-width="2" stroke-dasharray="8 4" opacity="0.6"/>
+          <circle cx="210" cy="248" r="95" stroke="#2a2a2a" stroke-width="1.5"/>
+          <circle cx="210" cy="248" r="18" fill="#1a1a1a" stroke="#E8371E" stroke-width="2.5"/>
+          <!-- Rear spokes -->
+          <g stroke="#2e2e2e" stroke-width="1.2" opacity="0.8">
+            <line x1="210" y1="133" x2="210" y2="366"/>
+            <line x1="113" y1="180" x2="307" y2="316"/>
+            <line x1="113" y1="316" x2="307" y2="180"/>
+            <line x1="95" y1="248" x2="325" y2="248"/>
+            <line x1="141" y1="151" x2="279" y2="345"/>
+            <line x1="141" y1="345" x2="279" y2="151"/>
+            <line x1="165" y1="139" x2="255" y2="357"/>
+            <line x1="165" y1="357" x2="255" y2="139"/>
+          </g>
+          <!-- Rear tire tread -->
+          <circle cx="210" cy="248" r="107" stroke="#222" stroke-width="14"/>
+          <circle cx="210" cy="248" r="107" stroke="#444" stroke-width="1" opacity="0.5"/>
+
+          <!-- Front wheel -->
+          <circle cx="590" cy="248" r="115" stroke="#333" stroke-width="8"/>
+          <circle cx="590" cy="248" r="115" stroke="url(#redGrad)" stroke-width="2" stroke-dasharray="8 4" opacity="0.6"/>
+          <circle cx="590" cy="248" r="95" stroke="#2a2a2a" stroke-width="1.5"/>
+          <circle cx="590" cy="248" r="18" fill="#1a1a1a" stroke="#E8371E" stroke-width="2.5"/>
+          <!-- Front spokes -->
+          <g stroke="#2e2e2e" stroke-width="1.2" opacity="0.8">
+            <line x1="590" y1="133" x2="590" y2="366"/>
+            <line x1="493" y1="180" x2="687" y2="316"/>
+            <line x1="493" y1="316" x2="687" y2="180"/>
+            <line x1="475" y1="248" x2="705" y2="248"/>
+            <line x1="521" y1="151" x2="659" y2="345"/>
+            <line x1="521" y1="345" x2="659" y2="151"/>
+            <line x1="545" y1="139" x2="635" y2="357"/>
+            <line x1="545" y1="357" x2="635" y2="139"/>
+          </g>
+          <!-- Front tire -->
+          <circle cx="590" cy="248" r="107" stroke="#222" stroke-width="14"/>
+          <circle cx="590" cy="248" r="107" stroke="#444" stroke-width="1" opacity="0.5"/>
+
+          <!-- FRAME - S-Works style aero geometry -->
+          <!-- Chainstay (rear bottom tube) -->
+          <line x1="210" y1="248" x2="325" y2="248" stroke="url(#frameGrad)" stroke-width="9" stroke-linecap="round"/>
+          <!-- Seatstay top -->
+          <line x1="210" y1="165" x2="315" y2="230" stroke="url(#frameGrad)" stroke-width="5"/>
+          <line x1="210" y1="200" x2="325" y2="248" stroke="url(#frameGrad)" stroke-width="5"/>
+          <!-- Seat tube -->
+          <line x1="325" y1="248" x2="355" y2="108" stroke="url(#frameGrad)" stroke-width="12" stroke-linecap="round"/>
+          <!-- Down tube (main spine) -->
+          <line x1="355" y1="108" x2="540" y2="135" stroke="url(#frameGrad)" stroke-width="18" stroke-linecap="round"/>
+          <!-- Bottom bracket area -->
+          <circle cx="325" cy="252" r="16" fill="#1a1a1a" stroke="#E8371E" stroke-width="2.5"/>
+          <!-- Top tube -->
+          <line x1="352" y1="110" x2="530" y2="118" stroke="url(#frameGrad)" stroke-width="9" stroke-linecap="round"/>
+          <!-- Head tube -->
+          <rect x="530" y="108" width="18" height="52" rx="4" fill="url(#frameGrad)"/>
+          <!-- Fork -->
+          <line x1="538" y1="155" x2="590" y2="248" stroke="url(#frameGrad)" stroke-width="8" stroke-linecap="round"/>
+          <line x1="540" y1="148" x2="595" y2="248" stroke="#3a3a3a" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- RED ACCENT LINE on down tube -->
+          <line x1="358" y1="114" x2="538" y2="139" stroke="#E8371E" stroke-width="2.5" opacity="0.8"/>
+
+          <!-- SEAT POST -->
+          <line x1="355" y1="108" x2="360" y2="68" stroke="#444" stroke-width="8" stroke-linecap="round"/>
+          <!-- SADDLE -->
+          <path d="M330 65 Q360 55 390 62 Q380 72 330 72 Z" fill="#555" stroke="#E8371E" stroke-width="1"/>
+
+          <!-- CRANKSET -->
+          <circle cx="325" cy="252" r="38" stroke="#333" stroke-width="3"/>
+          <circle cx="325" cy="252" r="38" stroke="#E8371E" stroke-width="1" opacity="0.4" stroke-dasharray="4 6"/>
+          <circle cx="325" cy="252" r="10" fill="#222" stroke="#555" stroke-width="2"/>
+          <!-- Crank arms -->
+          <line x1="325" y1="252" x2="350" y2="285" stroke="#666" stroke-width="5" stroke-linecap="round"/>
+          <line x1="325" y1="252" x2="300" y2="219" stroke="#666" stroke-width="5" stroke-linecap="round"/>
+          <!-- Pedals -->
+          <rect x="344" y="284" width="18" height="6" rx="2" fill="#555"/>
+          <rect x="287" y="216" width="18" height="6" rx="2" fill="#555"/>
+
+          <!-- CHAIN -->
+          <path d="M363 252 Q450 295 325 290" stroke="#444" stroke-width="3" fill="none" stroke-dasharray="3 2"/>
+
+          <!-- HANDLEBAR / COCKPIT -->
+          <line x1="534" y1="115" x2="560" y2="88" stroke="#555" stroke-width="8" stroke-linecap="round"/>
+          <!-- Aero bar -->
+          <path d="M548 82 Q565 78 580 84" stroke="#E8371E" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <rect x="540" y="76" width="44" height="7" rx="3" fill="#3a3a3a" stroke="#555" stroke-width="1"/>
+          <!-- Stem -->
+          <rect x="528" y="108" width="26" height="8" rx="2" fill="#444"/>
+
+          <!-- BRAKE CABLES -->
+          <path d="M565 85 Q580 120 590 135" stroke="#2a2a2a" stroke-width="2" fill="none"/>
+
+          <!-- DERAILLEUR hint -->
+          <circle cx="335" cy="258" r="8" stroke="#444" stroke-width="2" fill="none"/>
+
+          <!-- Glow accents -->
+          <circle cx="210" cy="248" r="18" fill="#E8371E" opacity="0.15" filter="url(#glow)"/>
+          <circle cx="590" cy="248" r="18" fill="#E8371E" opacity="0.15" filter="url(#glow)"/>
+          <circle cx="325" cy="252" r="16" fill="#E8371E" opacity="0.1" filter="url(#glow)"/>
+        </svg>
+
+        <!-- INTERACTIVE HOTSPOTS -->
+        <!-- Frame = Profile -->
+        <div class="nav-node" style="left:44%;top:42%;" onclick="openPanel('profile')">
+          <div class="nav-node-dot"></div>
+          <div class="nav-node-label">Frame · S-Works Carbon</div>
+          <div class="nav-node-sublabel">→ WHO I AM</div>
+        </div>
+
+        <!-- Wheels = Experience -->
+        <div class="nav-node" style="left:26%;top:65%;" onclick="openPanel('experience')">
+          <div class="nav-node-dot"></div>
+          <div class="nav-node-label">Wheels · Roval</div>
+          <div class="nav-node-sublabel">→ EXPERIENCE</div>
+        </div>
+
+        <!-- Cockpit = Skills -->
+        <div class="nav-node" style="left:69%;top:28%;" onclick="openPanel('skills')">
+          <div class="nav-node-dot"></div>
+          <div class="nav-node-label">Cockpit · Handlebar</div>
+          <div class="nav-node-sublabel">→ SKILLS</div>
+        </div>
+
+        <!-- Drivetrain = Education -->
+        <div class="nav-node" style="left:41%;top:67%;" onclick="openPanel('education')">
+          <div class="nav-node-dot"></div>
+          <div class="nav-node-label">Drivetrain · Campagnolo</div>
+          <div class="nav-node-sublabel">→ EDUCATION</div>
+        </div>
+
+      </div>
+      <p class="hero-instruction">↑ Select a component to access ride data ↑</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ PANELS ═══════════════════════ -->
+
+  <!-- PROFILE PANEL -->
+  <div class="section-panel" id="panel-profile">
+    <div class="panel-backdrop" onclick="closePanel('profile')"></div>
+    <div class="panel-content">
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <div class="panel-component">// Component 01 · S-Works Carbon Frame //</div>
+          <div class="panel-title">Who<br>I Am</div>
+        </div>
+        <button class="panel-close" onclick="closePanel('profile')">✕</button>
+      </div>
+      <div class="panel-body">
+        <p class="profile-text">
+          Digital content professional with 3+ years of experience executing global brand activations, managing multi-market content workflows, and translating complex product narratives into compelling digital experiences. Proven track record coordinating content operations across 40+ countries, partnering with cross-functional teams to ensure brand consistency at scale. Rigorous about quality, governance, and localization-ready content standards.
+        </p>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-num">40<span style="font-size:18px;color:var(--red);">+</span></div>
+            <div class="stat-label">Countries Coordinated</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">50K<span style="font-size:18px;color:var(--red);">+</span></div>
+            <div class="stat-label">Visitors Managed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">€1.77M</div>
+            <div class="stat-label">Auction Result</div>
+          </div>
+        </div>
+        <div style="margin-top:24px;">
+          <div class="stat-box" style="background:transparent;border:1px solid #222;padding:16px 20px;">
+            <div class="stat-label" style="margin-bottom:8px;">Current Location</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:17px;letter-spacing:2px;">Bologna (IT) · Available Zurich (CH)</div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-chip">+39 366 107 2305</div>
+          <div class="contact-chip"><a href="mailto:biancamariaboninsegni@gmail.com">biancamariaboninsegni@gmail.com</a></div>
+          <div class="contact-chip"><a href="https://www.linkedin.com/in/bianca-maria-boninsegni/" target="_blank">LinkedIn ↗</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE PANEL -->
+  <div class="section-panel" id="panel-experience">
+    <div class="panel-backdrop" onclick="closePanel('experience')"></div>
+    <div class="panel-content">
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <div class="panel-component">// Component 02 · Roval Wheels — The Journey //</div>
+          <div class="panel-title">Professional<br>Experience</div>
+        </div>
+        <button class="panel-close" onclick="closePanel('experience')">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="exp-item active-exp">
+          <div class="exp-dates">MAR 2025 — SEP 2025</div>
+          <div class="exp-title">Digital Media & Brand Performance Specialist</div>
+          <div class="exp-company">Campari Group · Milan, Italy</div>
+          <ul class="exp-bullets">
+            <li>End-to-end digital content execution for a global spirits portfolio across social, search, and retail channels.</li>
+            <li>Owned content workflows with creative and media agencies; aligned delivery schedules with campaign go-live dates.</li>
+            <li>Implemented GA4 dashboards to monitor engagement, discoverability, and conversion; weekly insights to senior stakeholders.</li>
+            <li>Coordinated localization-readiness reviews for regional markets and language variants.</li>
+          </ul>
+        </div>
+
+        <div class="exp-item">
+          <div class="exp-dates">GEN 2024 — OTT 2024</div>
+          <div class="exp-title">Global Operational & Brand Coordinator</div>
+          <div class="exp-company">Richemont – Michelangelo Foundation (Homo Faber) · Geneva, CH</div>
+          <ul class="exp-bullets">
+            <li>Content governance and publishing workflows for a flagship global event (50,000+ visitors, 40+ countries).</li>
+            <li>Coordinated translation and localization workflows with regional teams across Europe, Asia, the Americas.</li>
+            <li>Partnered with UX, Creative, and Product teams to align digital storytelling with commercial objectives.</li>
+            <li>Developed global audience surveys to evaluate campaign content effectiveness.</li>
+          </ul>
+        </div>
+
+        <div class="exp-item">
+          <div class="exp-dates">SEP 2022 — DEC 2022</div>
+          <div class="exp-title">Luxury Market & Client Communications</div>
+          <div class="exp-company">Christie's – Jewellery Department · Milan, Italy</div>
+          <ul class="exp-bullets">
+            <li>360° content strategy for the 'La Dolce Vita' online auction (€1.77M total sales).</li>
+            <li>Precision copywriting for product pages and luxury client communications.</li>
+            <li>Analysed HNWI behaviour and market trends to inform content targeting and GTM positioning.</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILLS PANEL -->
+  <div class="section-panel" id="panel-skills">
+    <div class="panel-backdrop" onclick="closePanel('skills')"></div>
+    <div class="panel-content">
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <div class="panel-component">// Component 03 · Cockpit — Control & Direction //</div>
+          <div class="panel-title">Skills &<br>Expertise</div>
+        </div>
+        <button class="panel-close" onclick="closePanel('skills')">✕</button>
+      </div>
+      <div class="panel-body">
+        <div class="skills-grid">
+          <div class="skill-block">
+            <div class="skill-block-title" style="color:var(--red);">CMS & Publishing</div>
+            <ul class="skill-list">
+              <li>Content management systems</li>
+              <li>Product page governance</li>
+              <li>Publishing workflows</li>
+              <li>Content audits & QA</li>
+            </ul>
+          </div>
+          <div class="skill-block">
+            <div class="skill-block-title" style="color:var(--chameleon-end);">Performance & Analytics</div>
+            <ul class="skill-list">
+              <li>GA4 — Google Certified</li>
+              <li>SEO / Discoverability</li>
+              <li>Conversion monitoring</li>
+              <li>ROI reporting</li>
+            </ul>
+          </div>
+          <div class="skill-block">
+            <div class="skill-block-title" style="color:var(--gold);">Project Management</div>
+            <ul class="skill-list">
+              <li>Jira-style ticket systems</li>
+              <li>Cross-functional delivery</li>
+              <li>Launch readiness</li>
+              <li>Agency management</li>
+            </ul>
+          </div>
+          <div class="skill-block">
+            <div class="skill-block-title" style="color:var(--sage);">Digital Tools</div>
+            <ul class="skill-list">
+              <li>Meta Business Manager</li>
+              <li>Adobe Creative Suite</li>
+              <li>HubSpot CRM</li>
+              <li>Advanced Excel / SAP</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="margin-top:2px;">
+          <div class="skill-block" style="background:var(--carbon-light);">
+            <div class="skill-block-title">Language Stack</div>
+            <div class="lang-bar-row">
+              <div class="lang-bar"><span class="lang-name">IT</span><div class="lang-track"><div class="lang-fill" style="width:100%"></div></div><span class="lang-level">C2</span></div>
+              <div class="lang-bar"><span class="lang-name">EN</span><div class="lang-track"><div class="lang-fill" style="width:88%"></div></div><span class="lang-level">C1</span></div>
+              <div class="lang-bar"><span class="lang-name">ES</span><div class="lang-track"><div class="lang-fill" style="width:60%;background:var(--gold)"></div></div><span class="lang-level">B1</span></div>
+              <div class="lang-bar"><span class="lang-name">FR</span><div class="lang-track"><div class="lang-fill" style="width:28%;background:var(--sage)"></div></div><span class="lang-level">A2</span></div>
+              <div class="lang-bar"><span class="lang-name">DE</span><div class="lang-track"><div class="lang-fill" style="width:20%;background:var(--sage)"></div></div><span class="lang-level">A2▸</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gold);border:1px solid var(--gold);padding:5px 10px;">GA4 CERTIFIED</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--sage);border:1px solid var(--sage);padding:5px 10px;">HUBSPOT CRM</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--grey);border:1px solid #333;padding:5px 10px;">INSIDE LVMH</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDUCATION PANEL -->
+  <div class="section-panel" id="panel-education">
+    <div class="panel-backdrop" onclick="closePanel('education')"></div>
+    <div class="panel-content">
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <div class="panel-component">// Component 04 · Drivetrain — Power & Foundation //</div>
+          <div class="panel-title">Academic<br>Background</div>
+        </div>
+        <button class="panel-close" onclick="closePanel('education')">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="edu-item">
+          <div class="edu-degree">MSc Economics & Management</div>
+          <div style="font-size:12px;color:var(--grey-light);margin-bottom:4px;font-family:'Share Tech Mono',monospace;">Arts, Culture, Media & Entertainment</div>
+          <div class="edu-uni">Università Cattolica del Sacro Cuore · Milan, Italy · 2021–2023</div>
+          <div class="edu-grade">110/110 WITH DISTINCTION</div>
+          <div style="margin-top:8px;font-size:12px;color:var(--grey);line-height:1.7;">
+            Dissertation: Empirical Analysis of the Jewellery Market — Trends & Consumer Insights.<br>
+            Coursework: Data Analysis, Marketing Management, Business Analytics, Consumer Behaviour.
+          </div>
+        </div>
+
+        <div class="edu-item">
+          <div class="edu-degree">Exchange Semester</div>
+          <div style="font-size:12px;color:var(--grey-light);margin-bottom:4px;font-family:'Share Tech Mono',monospace;">American Market Storytelling & Digital Design History</div>
+          <div class="edu-uni">Loyola University New Orleans · USA · Jan–May 2023</div>
+          <div class="edu-grade" style="color:var(--gold);">GPA 4.0 / 4.0 — EXCELLENT</div>
+        </div>
+
+        <div class="edu-item">
+          <div class="edu-degree">BA Economics & Management</div>
+          <div style="font-size:12px;color:var(--grey-light);margin-bottom:4px;font-family:'Share Tech Mono',monospace;">Arts, Culture & Communication</div>
+          <div class="edu-uni">Università Cattolica del Sacro Cuore · Milan, Italy · 2018–2021</div>
+          <div class="edu-grade" style="color:var(--sage);">106/110</div>
+          <div class="edu-tag">Collegio di Milano — Merit Scholarship (MIUR Accredited)</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="footer">
+    <button class="end-ride-btn" onclick="endRide()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><polyline points="8,12 12,8 16,12"/><line x1="12" y1="16" x2="12" y2="8"/>
+      </svg>
+      End Ride
+    </button>
+    <p style="margin-top:24px;font-family:'Share Tech Mono',monospace;font-size:10px;color:#333;letter-spacing:3px;">
+      © BIANCA MARIA BONINSEGNI · BOLOGNA – ZURICH · 2026
+    </p>
+  </footer>
+
+</div><!-- /app -->
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+
+// ── BOOT SEQUENCE ──
+const steps = [
+  { el: 'bl1', label: 'Frame integrity', pct: 20, delay: 600 },
+  { el: 'bl2', label: 'Drivetrain calibration', pct: 40, delay: 1200 },
+  { el: 'bl3', label: 'Navigation systems', pct: 65, delay: 1900 },
+  { el: 'bl4', label: 'Performance metrics', pct: 85, delay: 2500 },
+  { el: 'bl5', label: 'Data upload complete', pct: 100, delay: 3000 },
+];
+const bar = document.getElementById('bootBar');
+
+steps.forEach(s => {
+  setTimeout(() => {
+    document.getElementById(s.el).className = 'done';
+    document.getElementById(s.el).innerHTML = s.label;
+    bar.style.width = s.pct + '%';
+  }, s.delay);
+});
+
+setTimeout(() => {
+  document.getElementById('boot').classList.add('fade-out');
+  setTimeout(() => {
+    document.getElementById('boot').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+  }, 800);
+}, 3600);
+
+// ── PANELS ──
+function openPanel(id) {
+  document.getElementById('panel-' + id).classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closePanel(id) {
+  document.getElementById('panel-' + id).classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// Close on ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.section-panel.active').forEach(p => {
+      p.classList.remove('active');
+    });
+    document.body.style.overflow = '';
+  }
+});
+
+// ── END RIDE ──
+function endRide() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
